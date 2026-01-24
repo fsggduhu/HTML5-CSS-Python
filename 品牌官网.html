@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>品牌官网</title>
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            font-family: 'Microsoft YaHe', Helvetica, Arial, sans-serif;
+        }
+
+        .auth-card {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 320px;
+            text-align: center;
+            transition: height 0.3s ease;
+        }
+
+        h2 { margin-bottom: 25px; color: #333; font-weight: 600; }
+        
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            box-sizing: border-box;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus { border-color: #007bff; }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            margin-top: 10px;
+            transition: background 0.3s;
+        }
+
+        button:hover { background-color: #0056b3; }
+
+        .toggle-text {
+            margin-top: 20px;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .toggle-text a {
+            color: #007bff;
+            text-decoration: none;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .toggle-text a:hover { text-decoration: underline; }
+
+        .form-box { display: block; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="auth-card">
+
+    <div id="loginBox" class="form-box">
+        <h2>欢迎</h2>
+        <form id="loginForm">
+            <input type="text" placeholder="请输入账号/手机号" required>
+            <input type="password" placeholder="请输入密码" required>
+            <button type="submit">立即登录</button>
+        </form>
+        <div class="toggle-text">
+            还没有账号？ <a onclick="showRegister()">立即注册</a>
+        </div>
+    </div>
+
+    <div id="registerBox" class="form-box hidden">
+        <h2>新用户注册</h2>
+        <form id="registerForm">
+            <input type="text" placeholder="设置账号名" required>
+            <input type="password" id="regPwd" placeholder="设置密码" required>
+            <input type="password" id="regConfirmPwd" placeholder="确认密码" required>
+            <button type="submit">注册并登录</button>
+        </form>
+        <div class="toggle-text">
+            已有账号？ <a onclick="showLogin()">返回登录</a>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>
