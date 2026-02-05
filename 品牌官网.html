@@ -15,35 +15,42 @@
             font-family: 'Microsoft YaHe', Helvetica, Arial, sans-serif;
         }
 
-        .auth-card {
+        .card {
             background: white;
-            padding: 40px;
+            padding:60px 40px;
+            border:1px solid #000;
             border-radius: 12px;
             box-shadow: 0 10px 25px rgba(0,0,0,0.1);
-            width: 320px;
+            width: 400px;
             text-align: center;
             transition: height 0.3s ease;
         }
 
-        h2 { margin-bottom: 25px; color: #333; font-weight: 600; }
+        h2 { 
+             margin-bottom: 40px; 
+             color: #333;
+             letter-spacing:5px; 
+             font-weight: bold;
+             font-size:32px;
+        }
         
         input {
             width: 100%;
-            padding: 12px;
-            margin-bottom: 15px;
+            padding: 15px;
+            margin-bottom: 20px;
             box-sizing: border-box;
-            border: 1px solid #ddd;
+            border: 1px solid black;
             border-radius: 6px;
             outline: none;
             transition: border-color 0.3s;
         }
         
-        input:focus { border-color: #007bff; }
+        input:focus { border-color: black; }
 
         button {
             width: 100%;
             padding: 12px;
-            background-color: #007bff;
+            background-color: black;
             color: white;
             border: none;
             border-radius: 6px;
@@ -54,7 +61,7 @@
             transition: background 0.3s;
         }
 
-        button:hover { background-color: #0056b3; }
+        button:hover { background-color: black; }
 
         .toggle-text {
             margin-top: 20px;
@@ -63,7 +70,7 @@
         }
         
         .toggle-text a {
-            color: #007bff;
+            color: black;
             text-decoration: none;
             cursor: pointer;
             font-weight: bold;
@@ -77,10 +84,10 @@
 </head>
 <body>
 
-<div class="auth-card">
+<div class="card">
 
     <div id="loginBox" class="form-box">
-        <h2>欢迎</h2>
+        <h2>CHANEL</h2>
         <form id="loginForm">
             <input type="text" placeholder="请输入账号/手机号" required>
             <input type="password" placeholder="请输入密码" required>
