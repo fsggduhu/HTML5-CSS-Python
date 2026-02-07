@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CHANEL</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Microsoft YaHei UI', Helvetica, Arial, sans-serif;
+            overflow-x: hidden;
+            background-color: #fff;
+        }
+
+        #auth-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            z-index: 9999;
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+
+        #auth-layer.fade-out {
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(1.1);
+        }
+
+        .card {
+            background: white;
+            padding: 60px 40px;
+            border: 1px solid #000;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 400px;
+            text-align: center;
+            transition: height 0.3s ease;
+        }
+
+        .card h2 {
+             margin-bottom: 40px;
+             color: #333;
+             letter-spacing: 5px;
+             font-weight: bold;
+             font-size: 32px;
+        }
+
+        .card input {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-sizing: border-box;
+            border: 1px solid black;
+            border-radius: 6px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .card input:focus { border-color: black; }
+
+        .card button {
+            width: 100%;
+            padding: 12px;
+            background-color: black;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            margin-top: 10px;
+            transition: background 0.3s;
+        }
+
+        .card button:hover { background-color: #333; }
+
+        .toggle-text {
+            margin-top: 20px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .toggle-text a {
+            color: black;
+            text-decoration: none;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .toggle-text a:hover { text-decoration: underline; }
+        .form-box { display: block; }
+        .hidden { display: none; }
+
+        #home-layer {
+            opacity: 0;
+            transition: opacity 1s ease;
+            height: 100vh;
+            overflow: hidden;
+            display: none;
+        }
+
+        #home-layer.active {
+            opacity: 1;
+            display: block;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 50px;
+            height: 80px;
+            background: rgba(255, 255, 255, 0.95);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid #eee;
+        }
+
+        .logo {
+            font-family: 'Microsoft YaHei UI', serif;
+            font-size: 28px;
+            letter-spacing: 3px;
+            font-weight: bold;
+            color: #000;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .menu { display: flex; gap: 40px; }
+        .menu a { text-decoration: none; color: #000; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; }
+
+        .carousel-viewport {
+            margin-top: 100px;
+            width: 100%;
+            height: 80vh;
+            position: relative;
+            perspective: 1000px;
+            display: flex;
+            align-items: center;
+        }
+
+        .carousel-track {
+            display: flex;
+            height: 85%;
+            transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+            align-items: center;
+            position: absolute;
+            left: 50%;
+        }
+
+        .slide {
+            width: 60vw;
+            min-width: 60vw;
+            height: 100%;
+            margin: 0 20px;
+            position: relative;
+            transform: scale(0.9);
+            opacity: 0.5;
+            transition: all 0.6s ease;
+            border-radius: 4px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            background: #000;
+        }
+
+        .slide.active {
+            transform: scale(1);
+            opacity: 1;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            z-index: 10;
+        }
+
+        .slide-bg {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            cursor: zoom-in;
+            transition: transform 0.6s;
+        }
+
+        .slide:hover .slide-bg { transform: scale(1.05); }
+
+        .text-box {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: #fff;
+            width: 100%;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+            pointer-events: none;
+        }
+
+        .text-box h2 {
+            font-family: 'Microsoft YaHei UI', serif;
+            font-size: 3rem;
+            margin-bottom: 10px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: 0.5s;
+        }
+
+        .text-box p { font-size: 1rem; opacity: 0; transform: translateY(20px); transition: 0.5s 0.1s; }
+        .slide.active .text-box h2, .slide.active .text-box p { opacity: 1; transform: translateY(0); }
+
+        .btn-view {
+            pointer-events: auto;
+            border: 1px solid #fff;
+            background: rgba(0,0,0,0.3);
+            color: #fff; padding: 10px 30px;
+            margin-top: 20px;
+            cursor: pointer;
+            transition: 0.3s;
+            backdrop-filter: blur(5px);
+        }
+
+        .btn-view:hover { background: #fff; color: #000; }
+
+        .arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 60px;
+            height: 60px;
+            background: rgba(255,255,255,0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            border-radius: 50%;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            z-index: 20;
+            transition: 0.3s;
+            font-size: 24px;
+            user-select: none;
+        }
+
+        .arrow:hover { background: #000; color: #fff; }
+        .arrow-left { left: 3%; }
+        .arrow-right { right: 3%;}
+
+        .lightbox {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 200;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            cursor: zoom-out;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .lightbox.show { opacity: 1; }
+        .lightbox img { max-width: 90%; max-height: 90%; object-fit: contain; border: 2px solid white; }
+
+        #product-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #fff;
+            z-index: 300;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.6s ease;
+            overflow-y: auto;
+        }
+
+        #product-layer.visible {
+            display: block;
+            opacity: 1;
+        }
+
+        .prod-nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            height: 70px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 40px;
+            background: rgba(255,255,255,0.9);
+            backdrop-filter: blur(10px);
+            z-index: 310;
+            border-bottom: 1px solid #eee;
+        }
+
+        .prod-logo { font-weight: bold; font-size: 20px; letter-spacing: 2px; }
+        .back-btn, .cart-icon { cursor: pointer; font-size: 12px; letter-spacing: 1px; transition: 0.3s; }
+        .back-btn:hover { color: #666;}
+
+        .prod-hero {
+            height: 60vh;
+            width: 100%;
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .prod-hero::after {
+            content: '';
+            position: absolute;
+            top:0;
+            left:0;
+            width:100%;
+            height:100%;
+            background: rgba(0,0,0,0.2);
+        }
+
+        .hero-text {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            color: white;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .hero-text h1 { font-size: 48px; letter-spacing: 8px; margin-bottom: 10px; font-weight: 400; }
+        .hero-text p { font-size: 16px; font-style: italic; letter-spacing: 2px; }
+        .shop-container { padding: 60px 40px; max-width: 1400px; margin: 0 auto; }
+
+        .shop-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 40px;
+        }
+
+        .shop-item {
+            text-align: center;
+            cursor: pointer;
+            transition: 0.4s;
+        }
+
+        .shop-item:hover { transform: translateY(-10px); }
+
+        .item-img-box {
+            width: 100%;
+            aspect-ratio: 3/4;
+            background: #f5f5f5;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .item-img-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            mix-blend-mode: multiply;
+        }
+
+        .item-name { font-size: 14px; font-weight: bold; margin-bottom: 8px; letter-spacing: 1px; color: #000; }
+        .item-desc { font-size: 12px; color: #888; margin-bottom: 10px; height: 32px; overflow: hidden;}
+        .item-price { font-size: 14px; color: #000; font-family: Arial, sans-serif; }
+
+        .btn-buy {
+            margin-top: 15px;
+            padding: 8px 20px;
+            border: 1px solid #000;
+            background: transparent;
+            font-size: 11px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-buy:hover { background: #000; color: #fff; }
+        .prod-footer { text-align: center; padding: 50px; color: #ccc; font-size: 12px; border-top: 1px solid #f0f0f0; margin-top: 50px;}
+        @media (max-width: 1024px) { .shop-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 600px) { .shop-grid { grid-template-columns: 1fr; } }
+
+    </style>
+</head>
+<body>
+
+<div id="auth-layer">
+    <div class="card">
+        <div id="loginBox" class="form-box">
+            <h2>CHANEL</h2>
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <input type="text" placeholder="请输入账号/手机号" value="Palpitate" required>
+                <input type="password" placeholder="请输入密码" value="123456" required>
+                <button type="submit">立即登录</button>
+            </form>
+            <div class="toggle-text">
+                还没有账号？ <a onclick="showRegister()">立即注册</a>
+            </div>
+        </div>
+
+        <div id="registerBox" class="form-box hidden">
+            <h2>新用户注册</h2>
+            <form id="registerForm" onsubmit="handleLogin(event)">
+                <input type="text" placeholder="设置账号名" required>
+                <input type="password" id="regPwd" placeholder="设置密码" required>
+                <input type="password" id="regConfirmPwd" placeholder="确认密码" required>
+                <button type="submit">注册并登录</button>
+            </form>
+            <div class="toggle-text">
+                已有账号？ <a onclick="showLogin()">返回登录</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="home-layer">
+    <nav>
+        <div class="menu">
+            <a href="#">香水</a>
+            <a href="#">彩妆</a>
+        </div>
+        <a href="#" class="logo" onclick="location.reload()">CHANEL</a>
+        <div class="menu">
+            <a href="#">搜索</a>
+            <a href="#" onclick="logout()">退出</a>
+        </div>
+    </nav>
+
+    <div class="carousel-viewport">
+        <div class="carousel-track" id="track">
+            <div class="slide active">
+                <img src="https://images.unsplash.com/photo-1548036328-c9fa89d128fa?q=80&w=1920&auto=format&fit=crop" class="slide-bg" onclick="viewImage(this.src)">
+                <div class="text-box">
+                    <h2>Classic 11.12</h2>
+                    <p>More than a bag, a manifesto<br>
+                        不仅仅是一款手袋，更是一种姿态</p>
+                    <button class="btn-view">进入</button>
+                </div>
+            </div>
+            <div class="slide">
+                <img src="https://images.unsplash.com/photo-1584917865442-de89df76afd3?q=80&w=1920&auto=format&fit=crop" class="slide-bg" onclick="viewImage(this.src)">
+                <div class="text-box">
+                    <h2>CHANEL 22</h2>
+                    <p>Simplicity is the keynote of all true elegance<br>
+                        简约，是真正优雅的基调</p>
+                    <button class="btn-view">进入</button>
+                </div>
+            </div>
+            <div class="slide">
+                <img src="https://images.unsplash.com/photo-1591561954557-26941169b49e?q=80&w=1920&auto=format&fit=crop" class="slide-bg" onclick="viewImage(this.src)">
+                <div class="text-box">
+                    <h2>BOY CHANEL</h2>
+                    <p>In order to be irreplaceable one must always be different<br>
+                        想要无可替代，就必须时刻与众不同</p>
+                    <button class="btn-view">进入</button>
+                </div>
+            </div>
+            <div class="slide">
+                <img src="https://images.unsplash.com/photo-1566150905458-1bf1fc113f0d?q=80&w=1920&auto=format&fit=crop" class="slide-bg" onclick="viewImage(this.src)">
+                <div class="text-box">
+                    <h2>Coco Chanel</h2>
+                    <p>Beauty begins the moment you decide to be yourself<br>
+                        美丽，从你决定做自己的那一刻开始</p>
+                    <button class="btn-view">进入</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="arrow arrow-left" onclick="moveSlide(-1)">←</div>
+        <div class="arrow arrow-right" onclick="moveSlide(1)">→</div>
+    </div>
+</div>
+
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <img id="lightbox-img" src="">
+</div>
+
+<div id="product-layer">
+    <div class="prod-nav">
+        <div class="back-btn" onclick="closeProductPage()">
+            <span>&#10005;</span> CLOSE
+        </div>
+        <div class="prod-logo">CHANEL BEAUTY</div>
+        <div class="cart-icon">BAG</div>
+    </div>
+
+    <div class="prod-hero" id="prod-hero-bg">
+        <div class="hero-text">
+            <h1 id="category-title">FRAGRANCE</h1>
+            <p>The essence of a style</p>
+        </div>
+    </div>
+
+    <div class="shop-container">
+        <div class="shop-grid" id="shop-grid">
+        </div>
+    </div>
+
+    <div class="prod-footer">
+        &copy; CHANEL 2026 - HIGH JEWELRY & BEAUTY
+    </div>
+</div>
+
+<script>
+    //登录注册
+    const loginBox = document.getElementById('loginBox');
+    const registerBox = document.getElementById('registerBox');
+    const authLayer = document.getElementById('auth-layer');
+    const homeLayer = document.getElementById('home-layer');
+
+    function showRegister() {
+        loginBox.classList.add('hidden');
+        registerBox.classList.remove('hidden');
+    }
+
+    function showLogin() {
+        registerBox.classList.add('hidden');
+        loginBox.classList.remove('hidden');
+    }
+
+    function handleLogin(e) {
+        e.preventDefault();
+
+        const btn = e.target.querySelector('button');
+        btn.innerText = "加载中...";
+        btn.style.opacity = "0.7";
+
+        setTimeout(() => {
+            // 隐藏登录层
+            authLayer.classList.add('fade-out');
+
+            // 显示主页层
+            setTimeout(() => {
+                authLayer.style.display = 'none';
+                homeLayer.style.display = 'block';
+
+                setTimeout(() => {
+                    homeLayer.classList.add('active');
+                    updateCarousel();
+                    startAutoPlay();
+                }, 50);
+            }, 500);
+        }, 1000);
+    }
+
+    function logout() {
+        location.reload();
+    }
+
+    //轮播图
+    let currentIndex = 0;
+    const track = document.getElementById('track');
+    const slides = document.querySelectorAll('.slide');
+    const totalSlides = slides.length;
+    let autoPlayTimer = null;
+    const intervalTime = 3000;
+
+    function updateCarousel() {
+        slides.forEach((slide, index) => {
+            if (index === currentIndex) {
+                slide.classList.add('active');
+            } else {
+                slide.classList.remove('active');
+            }
+        });
+
+        const slideWidth = window.innerWidth * 0.6;
+        const margin = 40;
+        const itemTotalWidth = slideWidth + margin;
+
+        // 计算居中偏移
+        const offset = -(currentIndex * itemTotalWidth) - (itemTotalWidth / 2) + (margin/2);
+        track.style.transform = `translateX(${offset}px)`;
+    }
+
+    function moveSlide(direction) {
+        currentIndex += direction;
+
+        // 循环
+        if (currentIndex < 0) {
+            currentIndex = totalSlides - 1;
+        } else if (currentIndex >= totalSlides) {
+            currentIndex = 0;
+        }
+
+        updateCarousel();
+        resetAutoPlay();
+    }
+
+    function startAutoPlay() {
+        if(autoPlayTimer) clearInterval(autoPlayTimer);
+
+        autoPlayTimer = setInterval(() => {
+            moveSlide(1);
+        }, intervalTime);
+    }
+
+    function stopAutoPlay() {
+        if(autoPlayTimer) {
+            clearInterval(autoPlayTimer);
+            autoPlayTimer = null;
+        }
+    }
+
+    function resetAutoPlay() {
+        stopAutoPlay();
+        startAutoPlay();
+    }
+
+    // 轮播可视区域
+    const viewport = document.querySelector('.carousel-viewport');
+
+    viewport.addEventListener('mouseenter', () => {
+        stopAutoPlay();
+    });
+
+    viewport.addEventListener('mouseleave', () => {
+        if(homeLayer.style.display === 'block') {
+            startAutoPlay();
+        }
+    });
+
+    // 窗口大小改变时重新计算位置
+    window.addEventListener('resize', updateCarousel);
+
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightbox-img');
+
+    function viewImage(src) {
+        stopAutoPlay();
+
+        lightbox.style.display = 'flex';
+        lightboxImg.src = src;
+        setTimeout(() => {
+            lightbox.classList.add('show');
+        }, 10);
+    }
+
+    function closeLightbox() {
+        lightbox.classList.remove('show');
+        setTimeout(() => {
+            lightbox.style.display = 'none';
+            // 关闭大图后，恢复轮播
+            startAutoPlay();
+        }, 300);
+    }
+
+    (function initBeautyPage() {
+        // 防止重复初始化
+        if(document.getElementById('beauty-layer-init-marker')) return;
+        const marker = document.createElement('div');
+        marker.id = 'beauty-layer-init-marker';
+        document.body.appendChild(marker);
+
+        // 如果没加载出来就用这个换
+        const fallbackImg = "https://placehold.co/400x500/f5f5f5/333?text=CHANEL+Image";
+        const fallbackHero = "https://placehold.co/1200x600/000/fff?text=COLLECTION";
+
+        const beautyData = {
+            "香水": {
+                hero: "https://images.pexels.com/photos/965989/pexels-photo-965989.jpeg?auto=compress&cs=tinysrgb&w=1600",
+                title: "FRAGRANCE",
+                desc: "The invisible accessory",
+                items: [
+                    { name: "N°5", desc: "Eau de Parfum", price: "¥ 1,780", img: "https://images.pexels.com/photos/1961795/pexels-photo-1961795.jpeg?auto=compress&cs=tinysrgb&w=400" },
+                    { name: "COCO NOIR", desc: "Intense Spray", price: "¥ 1,850", img: "https://images.pexels.com/photos/3059609/pexels-photo-3059609.jpeg?auto=compress&cs=tinysrgb&w=400" },
+                    { name: "BLEU DE CHANEL", desc: "Parfum Spray", price: "¥ 1,450", img: "https://images.pexels.com/photos/3910071/pexels-photo-3910071.jpeg?auto=compress&cs=tinysrgb&w=400" },
+                    { name: "GABRIELLE", desc: "Essence", price: "¥ 1,690", img: "https://images.pexels.com/photos/672051/pexels-photo-672051.jpeg?auto=compress&cs=tinysrgb&w=400" }
+                ]
+            },
+            "彩妆": {
+                hero: "https://images.pexels.com/photos/2688991/pexels-photo-2688991.jpeg?auto=compress&cs=tinysrgb&w=1600",
+                title: "MAKEUP",
+                desc: "Color is a state of mind",
+                items: [
+                    { name: "LIPSTICK RED", desc: "Luminous Intense", price: "¥ 380", img: "https://images.pexels.com/photos/2533266/pexels-photo-2533266.jpeg?auto=compress&cs=tinysrgb&w=400" },
+                    { name: "FOUNDATION", desc: "Healthy Glow", price: "¥ 650", img: "https://images.pexels.com/photos/3373739/pexels-photo-3373739.jpeg?auto=compress&cs=tinysrgb&w=400" },
+                    { name: "EYESHADOW", desc: "Multi-Effect", price: "¥ 580", img: "https://images.pexels.com/photos/457701/pexels-photo-457701.jpeg?auto=compress&cs=tinysrgb&w=400" },
+                    { name: "MASCARA", desc: "Volume & Care", price: "¥ 420", img: "https://images.pexels.com/photos/2113855/pexels-photo-2113855.jpeg?auto=compress&cs=tinysrgb&w=400" }
+                ]
+            }
+        };
+
+        const prodLayer = document.getElementById('product-layer');
+        const heroBg = document.getElementById('prod-hero-bg');
+        const catTitle = document.getElementById('category-title');
+        const catDesc = document.querySelector('.hero-text p');
+        const shopGrid = document.getElementById('shop-grid');
+        const backBtn = document.querySelector('.back-btn');
+        const menuLinks = document.querySelectorAll('nav .menu a');
+        
+        menuLinks.forEach(link => {
+            const text = link.innerText.trim();
+            if (text.includes("香水") || text.includes("彩妆")) {
+                const newLink = link.cloneNode(true);
+                link.parentNode.replaceChild(newLink, link);
+                
+                newLink.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const key = text.includes("香水") ? "香水" : "彩妆";
+                    openProductPage(key);
+                });
+            }
+        });
+
+        if(backBtn) {
+            backBtn.onclick = closeProductPage;
+        }
+
+        function openProductPage(categoryName) {
+            const data = beautyData[categoryName];
+            if(!data) return;
+
+            heroBg.style.backgroundImage = `url('${data.hero}')`;
+            heroBg.style.backgroundColor = "#000"; 
+            
+            catTitle.innerText = data.title;
+            catDesc.innerText = data.desc;
+
+            // 填充列表数据
+            let html = "";
+            data.items.forEach(item => {
+                html += `
+                    <div class="shop-item">
+                        <div class="item-img-box">
+                            <img src="${item.img}" 
+                                 alt="${item.name}" 
+                                 onerror="this.onerror=null;this.src='${fallbackImg}';">
+                        </div>
+                        <div class="item-name">${item.name}</div>
+                        <div class="item-desc">${item.desc}</div>
+                        <div class="item-price">${item.price}</div>
+                        <button class="btn-buy">ADD TO BAG</button>
+                    </div>
+                `;
+            });
+            shopGrid.innerHTML = html;
+
+            // 暂停主页轮播
+            if(typeof stopAutoPlay === 'function') stopAutoPlay();
+
+            // 显示页面
+            prodLayer.style.display = "block";
+            setTimeout(() => {
+                prodLayer.classList.add('visible');
+            }, 10);
+        }
+
+        // 关闭产品页
+        function closeProductPage() {
+            prodLayer.classList.remove('visible');
+            
+            setTimeout(() => {
+                prodLayer.style.display = "none";
+                // 恢复主页轮播
+                if(typeof startAutoPlay === 'function') {
+                    startAutoPlay();
+                }
+            }, 600);
+        }
+    })();
+</script>
+</body>
+</html>
